@@ -94,3 +94,67 @@ return为一个promise对象，状态为return的对象决定
 
 ## await表达式
 一般await一个primise对象，返回的是promise成功的值
+
+
+***
+
+# ajax
+
+## xhr：
+
+const xhr=new XMLHttpRequest()
+xhr.open('GET','http://wuyou.com/com/get?name=tony&age=23')//get
+xhr.send()
+xhr.onreadyStatechange=function(){
+	if(xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200){
+		console.log(JSON.parse(xhr.responseText))
+	}
+}
+xhr.open('POST','http://wuyou.com/com/get?name=tony&age=23')//post
+xhr.setRequestHeader('Content-Type','application/x-www-form-urlencoded')
+xhr.send(params)
+xhr.onreadyStatechange=function(){
+	if(xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200){
+		console.log(JSON.parse(xhr.responseText))
+	}
+}
+
+
+## axios:
+
+(async ()=>{
+	const baseUrl=axios.create({
+		baseURL:'http://wuyou.com'
+	})
+	const res1=await axios.get(‘c',{
+		params:params
+	})
+	const res2=await axios.get(‘http://wuyou.com/com/post',params)
+	baseUrl.interceptors.request.use(config=>{//此处可做身份认证
+		console.log('发送了请求')
+		return config
+	})
+	baseUrl.interceptors.response.use(config=>{
+		console.log('发送了请求')
+		return config
+	})
+	})()
+
+
+## fetch:
+
+fetch('http://wuyou.com/com/post',{
+method: 'POST',
+body:JSON.stringfy(params)
+headers:{
+	'Content-Type':'application/json'
+}
+}).then((res)=>{
+	if(res.ok){
+		return res.json()
+	}
+}).then(data=>{
+	console.log(data)
+})
+
+
