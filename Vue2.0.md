@@ -27,4 +27,80 @@
 	`keep-alive内的生命钩子
 		定义：keep-alive是vue自带的组件，用于缓存组件，提升性能`
 
+## 组件通信
+父---子
+
+	父组件使用v-bind，
+	子组件使用props:{}接收
+
+子---父
+
+	子组件使用this.$emit('自定义事件名称',data)，
+	父组件在标签内写@自定义事件名称=父组件方法，在父组件methods中定义父组件方法
+
+
+兄---弟
+
+	创建一个中转bus 
+		import Vue from 'vue'
+		export default new Vue
+	
+	传值
+		兄
+			import bus from '@/common/bus'
+			bus.$emit('自定义事件名称',data)，
+		弟
+			import bus from '@/common/bus'
+			在弟组件mounted中、使用bus.on('toFooter',(broData)=>{
+				this.msg=broData
+			})
+
+## watch、computed、methods
+
+computed（计算属性）
+
+	声明变量直接return出来，加载时赋值计算
+		1、如果内部某个值改变了，计算属性会检测到进行返回()
+		2、computed有缓存
+watch（监听属性）
+
+	监听已有变量，当变量改变时调用该方法
+		1、当监听到的数据发生变化时，才会调用方法
+		2、可以异步操作
+methods（方法）
+
+	声明方法
+		1、无缓存
+
+## Vuex（状态管理模式）
+### 一、属性
+	state
+		类似于组件中的data，存放数据
+	getters
+		类似于compute，计算属性（有缓存）
+	mutations
+		类似于methods（同步），存放方法
+	actions
+		提交mutations（异步）
+	Modules
+		将以上四个属性细分，让仓库更好管理、即分层结构
+	在配置页面中	
+		`export default new Vuex.Store({
+                       modules:{
+                          cart,
+                          path
+                      }
+                 })`
+          在使用页面中...mapState()
+          `import {mapState,mapMutations,mapActions} from 'vuex'`
+             export default{
+             name:'home',
+             computed:{
+               ...mapState(['str','arr','num'])
+              },
+             methods:{
+               ...mapMutations(['btn','add'])
+               ...mapActions(['changeAdd'])
+              }
+          }
 
