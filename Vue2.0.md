@@ -1,4 +1,4 @@
-# 生命周期
+## 生命周期
 1、beforeCreate
 `Vue实例创建，data不可用、模板未编译`
 
