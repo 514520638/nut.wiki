@@ -108,3 +108,104 @@ methods（方法）
 定义：当数据变化，视图会自动更新，视图变化数据也会更新<br>
 原理：数据劫持+发布订阅者模式<br>
 实现：采用Object.defineProperty()对数据进行劫持来监听数据变化，并通过getter/setter方法对数据进行读写，其次vue通过发布订阅者模式，维护一个订阅者数组，当数据发生变化时，vue会通知所有订阅者进行更新，因此当用户在页面上进行修改时，Vue会更新对应的数据，并且通知所有订阅者更新视图，同时当数据发生变化时，vue也会更新对应视图
+
+### 双向数据绑定原理
+
+
+    `class Vue {
+        constructor(options) {
+            this.options = options;
+            this.el = document.querySelector(options.el);
+            this.data = options.data;
+            this.watchEvent = {};
+            this.proxyData();
+            this.compile(this.el);
+        }
+        proxyData() {
+            // 用this做代理this.data
+            for (let key in this.data) {
+                Object.defineProperty(this, key, {
+                    get() {
+                        return this.data[key];
+                    },
+                    set(val) {
+                        this.data[key] = val;
+                        // 视图跟新
+                        console.log(this.watchEvent);
+                        this.watchEvent[key].forEach((item, i) => {
+                            item.update();
+                        });
+                    }
+                });
+            }
+        }
+        compile(node) {
+            node.childNodes.forEach((item, index) => {
+                if (item.nodeType === 1) {
+                    if (item.hasAttribute('@click')) {
+                        //绑定事件
+                        let vmKey = item.getAttribute('@click');
+                        item.addEventListener('click', () => {
+                            this.options.methods[vmKey].call(this);
+                        });
+                    }
+                    if (item.hasAttribute('v-model')) {
+                        //双向绑定事件
+                        let vmKey = item.getAttribute('v-model');
+                        item.value = this[vmKey];
+                        item.addEventListener('input', () => {
+                            this[vmKey] = item.value;
+                        });
+                    }
+                    if (item.childNodes.length > 0) {
+                        // 解析模板
+                        this.compile(item);
+                    }
+                }
+                if (item.nodeType === 3) {
+                    // 解析模板
+                    let reg = /\{\{(.*?)\}\}/g;
+                    let text = item.textContent;
+                    item.textContent = text.replace(reg, (match, vmKey) => {
+                        let watcher = new Watch(this, vmKey, item, 'textContent');
+                        if (this.watchEvent[vmKey]) {
+                            this.watchEvent[vmKey].push(watcher);
+                        } else {
+                            this.watchEvent[vmKey] = [watcher];
+                        }
+
+                        return this.data[vmKey];
+                    });
+                }
+            });
+        }
+    }
+
+    class Watch {
+        constructor(vm, key, node, attr) {
+            this.vm = vm;
+            this.key = key;
+            this.node = node;
+            this.attr = attr;
+        }
+        update() {
+            this.node[this.attr] = this.vm[this.key];
+        }
+    }
+
+    new Vue({
+        el: '#app',
+        data: {
+            str: ['1a', 'ss', 'dd'],
+            str1: {
+                a: 1
+            }
+        },
+        methods: {
+            clickName() {
+                this.str.splice(this.str.length, 1, '11234');
+                console.log(this.data);
+                console.log(this.str);
+            }
+        }
+    });`
